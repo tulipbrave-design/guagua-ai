@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>呱呱 - 把想法变成产品</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --green-primary: #2ECC71;
+    --green-light: #A8E6CF;
+    --green-dark: #27AE60;
+    --green-bg: #F0FDF4;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-500: #6B7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white: #FFFFFF;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --danger: #EF4444;
+  }
+  html, body {
+    height: 100%; margin:0; padding:0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #F7F8FA;
+    color: var(--gray-900);
+    overflow: hidden;
+  }
+  .app-container {
+    width: 100%; max-width: 430px; height: 100vh;
+    margin: 0 auto;
+    background: var(--white);
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 431px) {
+    html, body { background: #E8F8F0; }
+    .app-container {
+      border-radius: 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      height: 100vh;
+    }
+  }
+  @media (min-width: 500px) {
+    .app-container { border-radius: 24px; height: 90vh; margin-top: 5vh; }
+  }
+
+  /* ===== 欢迎页 ===== */
+  .page-welcome {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding: 40px 32px;
+    background: linear-gradient(180deg, #E8F8F0 0%, var(--white) 100%);
+    transition: opacity 0.4s, transform 0.4s;
+    position: absolute; inset:0; z-index: 10;
+  }
+  .page-welcome.hidden { opacity:0; transform:translateY(-20px); pointer-events:none; }
+
+  .logo-icon {
+    width:100px; height:100px;
+    background: linear-gradient(135deg, var(--green-primary), var(--green-dark));
+    border-radius: 28px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:44px; color:white;
+    box-shadow: 0 8px 32px rgba(46,204,113,0.3);
+    margin-bottom: 28px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-8px); }
+  }
+  .app-name { font-size:42px; font-weight:800; color:var(--gray-900); letter-spacing:3px; margin-bottom:12px; }
+  .tagline { font-size:16px; color:var(--gray-500); text-align:center; line-height:1.7; margin-bottom:40px; max-width:280px; }
+  .start-btn {
+    width:100%; max-width:280px; padding:16px;
+    background: linear-gradient(135deg, var(--green-primary), var(--green-dark));
+    color:white; border:none; border-radius:16px;
+    font-size:18px; font-weight:600; cursor:pointer;
+    box-shadow: 0 8px 24px rgba(46,204,113,0.35);
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform:scale(0.97); }
+  .hint-text { font-size:13px; color:var(--gray-500); margin-top:24px; text-align:center; line-height:1.8; }
+
+  /* ===== 配置弹窗 ===== */
+  .config-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100; opacity:0; pointer-events:none; transition:opacity 0.3s;
+  }
+  .config-overlay.active { opacity:1; pointer-events:auto; }
+  .config-modal {
+    background:white; border-radius:24px; padding:32px 28px;
+    width:90%; max-width:380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    transform:translateY(20px); transition:transform 0.3s;
+  }
+  .config-overlay.active .config-modal { transform:translateY(0); }
+  .config-title { font-size:20px; font-weight:700; margin-bottom:6px; }
+  .config-subtitle { font-size:13px; color:var(--gray-500); margin-bottom:24px; line-height:1.6; }
+  .config-group { margin-bottom:18px; }
+  .config-label { font-size:14px; font-weight:600; color:var(--gray-700); margin-bottom:8px; display:block; }
+  .config-select, .config-input {
+    width:100%; padding:12px 14px;
+    border:1.5px solid var(--gray-200); border-radius:12px;
+    font-size:15px; color:var(--gray-900);
+    background:var(--gray-50); outline:none; transition:border-color 0.15s;
+    font-family:inherit;
+  }
+  .config-select:focus, .config-input:focus { border-color:var(--green-primary); }
+  .config-input::placeholder { color:var(--gray-400); }
+  .config-tip { font-size:12px; color:var(--gray-500); margin-top:6px; line-height:1.5; }
+  .config-actions { display:flex; gap:12px; margin-top:24px; }
+  .config-btn {
+    flex:1; padding:13px; border-radius:12px;
+    font-size:15px; font-weight:600; cursor:pointer;
+    border:none; transition:transform 0.15s;
+  }
+  .config-btn:active { transform:scale(0.97); }
+  .config-btn.cancel { background:var(--gray-100); color:var(--gray-700); }
+  .config-btn.confirm { background:linear-gradient(135deg,var(--green-primary),var(--green-dark)); color:white; box-shadow:0 4px 16px rgba(46,204,113,0.3); }
+  .config-error { font-size:13px; color:var(--danger); margin-top:10px; display:none; }
+  .config-error.show { display:block; }
+
+  /* ===== 对话页 ===== */
+  .page-chat {
+    flex:1; display:flex; flex-direction:column;
+    background:var(--gray-50);
+    opacity:0; pointer-events:none; position:absolute; inset:0;
+    transition:opacity 0.4s; z-index:5;
+  }
+  .page-chat.active { opacity:1; pointer-events:auto; position:relative; }
+
+  .chat-header {
+    display:flex; align-items:center; padding:12px 16px;
+    background:var(--white); border-bottom:1px solid var(--gray-200);
+    gap:12px; flex-shrink:0; z-index:2;
+  }
+  .header-left { display:flex; align-items:center; gap:12px; flex:1; }
+  .back-btn {
+    background:none; border:none; font-size:20px; cursor:pointer;
+    color:var(--gray-700); padding:4px; display:flex; align-items:center;
+  }
+  .header-avatar {
+    width:36px; height:36px;
+    background:linear-gradient(135deg,var(--green-primary),var(--green-dark));
+    border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:white; flex-shrink:0;
+  }
+  .header-info { flex:1; }
+  .header-name { font-size:16px; font-weight:600; color:var(--gray-900); }
+  .header-status { font-size:12px; color:var(--gray-500); display:flex; align-items:center; gap:4px; }
+  .status-dot { width:6px; height:6px; background:var(--green-primary); border-radius:50%; }
+  .header-action {
+    background:none; border:none; font-size:18px; cursor:pointer;
+    color:var(--gray-500); padding:6px;
+  }
+
+  .progress-bar { height:3px; background:var(--gray-200); flex-shrink:0; }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg,var(--green-primary),var(--green-dark));
+    border-radius:0 2px 2px 0; transition:width 0.5s ease; width:0%;
+  }
+
+  .chat-messages {
+    flex:1; overflow-y:auto; padding:16px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .chat-messages::-webkit-scrollbar { width:0; }
+
+  .bubble-row { display:flex; gap:8px; align-items:flex-start; animation:bubbleIn 0.35s ease-out; }
+  .bubble-row.user { flex-direction:row-reverse; }
+  @keyframes bubbleIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .bubble-avatar {
+    width:32px; height:32px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; flex-shrink:0;
+  }
+  .bubble-avatar.ai { background:linear-gradient(135deg,var(--green-primary),var(--green-dark)); color:white; }
+  .bubble-avatar.user { background:var(--gray-200); color:var(--gray-700); }
+
+  .bubble {
+    max-width:78%; padding:12px 16px;
+    border-radius:18px; font-size:15px; line-height:1.6;
+    word-break:break-word; white-space:pre-wrap;
+  }
+  .bubble.ai-bubble { background:var(--white); color:var(--gray-900); border-bottom-left-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  .bubble.user-bubble { background:linear-gradient(135deg,var(--green-primary),var(--green-dark)); color:white; border-bottom-right-radius:6px; }
+
+  .typing-indicator {
+    display:flex; gap:4px; padding:12px 16px;
+    background:var(--white); border-radius:18px; border-bottom-left-radius:6px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.06); width:fit-content;
+  }
+  .typing-dot { width:7px; height:7px; background:var(--gray-500); border-radius:50%; animation:typing 1.2s infinite; }
+  .typing-dot:nth-child(2){ animation-delay:0.2s; }
+  .typing-dot:nth-child(3){ animation-delay:0.4s; }
+  @keyframes typing { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-6px);opacity:1} }
+
+  .quick-replies { display:flex; flex-wrap:wrap; gap:8px; padding:4px 0; }
+  .quick-reply-btn {
+    padding:8px 16px; background:var(--white);
+    border:1.5px solid var(--green-primary); border-radius:20px;
+    font-size:14px; color:var(--green-dark); cursor:pointer;
+    transition:all 0.15s; white-space:nowrap;
+  }
+  .quick-reply-btn:active { background:var(--green-primary); color:white; }
+
+  .chat-input-area {
+    display:flex; align-items:flex-end; gap:10px;
+    padding:12px 16px; background:var(--white);
+    border-top:1px solid var(--gray-200); flex-shrink:0;
+  }
+  .chat-input {
+    flex:1; padding:12px 16px;
+    border:1.5px solid var(--gray-200); border-radius:24px;
+    font-size:15px; outline:none; resize:none;
+    font-family:inherit; max-height:100px; min-height:44px;
+    line-height:1.4; transition:border-color 0.15s;
+  }
+  .chat-input:focus { border-color:var(--green-primary); }
+  .chat-input::placeholder { color:var(--gray-400); }
+  .send-btn {
+    width:44px; height:44px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green-primary),var(--green-dark));
+    border:none; color:white; font-size:20px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:transform 0.15s,opacity 0.15s;
+  }
+  .send-btn:active { transform:scale(0.92); }
+  .send-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* ===== 方案页 ===== */
+  .page-result {
+    flex:1; display:flex; flex-direction:column;
+    background:var(--gray-50);
+    opacity:0; pointer-events:none; position:absolute; inset:0;
+    transition:opacity 0.4s; z-index:5;
+  }
+  .page-result.active { opacity:1; pointer-events:auto; position:relative; }
+
+  .result-header {
+    display:flex; align-items:center; padding:12px 16px;
+    background:var(--white); border-bottom:1px solid var(--gray-200);
+    gap:12px; flex-shrink:0;
+  }
+  .result-content {
+    flex:1; overflow-y:auto; padding:20px 16px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .result-content::-webkit-scrollbar { width:0; }
+
+  .result-card {
+    background:var(--white); border-radius:20px; padding:24px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  }
+  .result-badge {
+    display:inline-block; padding:4px 12px;
+    background:var(--green-bg); color:var(--green-dark);
+    border-radius:20px; font-size:12px; font-weight:600; margin-bottom:16px;
+  }
+  .result-title { font-size:22px; font-weight:800; color:var(--gray-900); margin-bottom:4px; }
+  .result-subtitle { font-size:14px; color:var(--gray-500); margin-bottom:16px; }
+  .result-section { margin-bottom:18px; }
+  .result-section:last-child { margin-bottom:0; }
+  .section-title {
+    font-size:12px; font-weight:700; color:var(--green-dark);
+    text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;
+  }
+  .section-content { font-size:14px; color:var(--gray-700); line-height:1.8; }
+  .tag-list { display:flex; flex-wrap:wrap; gap:8px; }
+  .tag { padding:6px 14px; background:var(--green-bg); color:var(--green-dark); border-radius:10px; font-size:13px; font-weight:500; }
+  .feature-list { list-style:none; display:flex; flex-direction:column; gap:8px; padding:0; }
+  .feature-list li { font-size:14px; color:var(--gray-700); line-height:1.6; padding-left:20px; position:relative; }
+  .feature-list li::before { content:"→"; position:absolute; left:0; color:var(--green-primary); font-weight:700; }
+
+  .result-actions {
+    display:flex; gap:12px; padding:16px;
+    background:var(--white); border-top:1px solid var(--gray-200); flex-shrink:0;
+  }
+  .action-btn {
+    flex:1; padding:14px; border-radius:14px; font-size:15px; font-weight:600;
+    cursor:pointer; text-align:center; transition:transform 0.15s; border:none;
+  }
+  .action-btn:active { transform:scale(0.97); }
+  .action-btn.secondary { background:var(--gray-100); color:var(--gray-700); }
+  .action-btn.primary {
+    background:linear-gradient(135deg,var(--green-primary),var(--green-dark));
+    color:white; box-shadow:0 4px 16px rgba(46,204,113,0.3);
+  }
+
+  /* 生成中遮罩 */
+  .generating-overlay {
+    position:absolute; inset:0; background:rgba(255,255,255,0.96);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:20px; z-index:20; opacity:0; pointer-events:none; transition:opacity 0.3s;
+  }
+  .generating-overlay.active { opacity:1; pointer-events:auto; }
+  .generating-spinner {
+    width:48px; height:48px; border:3px solid var(--gray-200);
+    border-top-color:var(--green-primary); border-radius:50%;
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{transform:rotate(360deg)} }
+  .generating-text { font-size:16px; color:var(--gray-700); font-weight:500; }
+  .generating-steps { font-size:13px; color:var(--gray-500); text-align:center; line-height:2; }
+
+  /* 警告提示 */
+  .warning-toast {
+    position:fixed; top:60px; left:50%; transform:translateX(-50%) translateY(-20px);
+    background:var(--gray-900); color:white; padding:12px 24px;
+    border-radius:12px; font-size:14px; z-index:200;
+    opacity:0; transition:opacity 0.3s, transform 0.3s;
+    box-shadow:0 8px 32px rgba(0,0,0,0.2);
+    white-space:nowrap;
+  }
+  .warning-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+  <!-- 警告提示 -->
+  <div class="warning-toast" id="warningToast"></div>
+
+  <!-- ===== 欢迎页 ===== -->
+  <div class="page-welcome" id="welcomePage">
+    <div class="logo-icon">🐣</div>
+    <div class="app-name">呱呱</div>
+    <div class="tagline">把你的想法<br>变成可以落地的产品方案</div>
+    <button class="start-btn" id="btnStart">开始聊聊</button>
+    <div class="hint-text">AI 会引导你把想法想清楚<br>全程用大白话，不用担心</div>
+  </div>
+
+  <!-- ===== 对话页 ===== -->
+  <div class="page-chat" id="chatPage">
+    <div class="chat-header">
+      <div class="header-left">
+        <div class="header-avatar">🐣</div>
+        <div class="header-info">
+          <div class="header-name">呱呱</div>
+          <div class="header-status"><span class="status-dot"></span> 在线</div>
+        </div>
+      </div>
+      <!-- 配置入口隐藏到关于页 -->
+      <button class="header-action" id="btnAbout" title="关于呱呱">ⓘ</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chatInput" placeholder="说说你的想法..." rows="1"></textarea>
+      <button class="send-btn" id="sendBtn">↑</button>
+    </div>
+  </div>
+
+  <!-- ===== 方案页 ===== -->
+  <div class="page-result" id="resultPage">
+    <div class="result-header">
+      <button class="back-btn" id="btnBackToChat">←</button>
+      <div style="font-size:17px;font-weight:700;">产品方案</div>
+    </div>
+    <div class="result-content" id="resultContent"></div>
+    <div class="result-actions">
+      <button class="action-btn secondary" id="btnContinueChat">继续优化</button>
+      <button class="action-btn primary" id="btnDownload">下载方案</button>
+    </div>
+    <!-- 生成中遮罩 -->
+    <div class="generating-overlay" id="generatingOverlay">
+      <div class="generating-spinner"></div>
+      <div class="generating-text">正在生成产品方案...</div>
+      <div class="generating-steps" id="generatingSteps"></div>
+    </div>
+  </div>
+
+  <!-- ===== 配置弹窗 ===== -->
+  <div class="config-overlay" id="configOverlay">
+    <div class="config-modal">
+      <div class="config-title">⚙️ 配置大模型</div>
+      <div class="config-subtitle">填入你的大模型 API Key，呱呱才能正常工作。<br>Key 只保存在你的浏览器里，不会上传。</div>
+
+      <div class="config-group">
+        <label class="config-label">选择大模型</label>
+        <select class="config-select" id="cfgProvider">
+          <option value="openai">OpenAI (GPT-4o)</option>
+          <option value="claude">Claude (Sonnet)</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="qwen">通义千问</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">API Key</label>
+        <input type="password" class="config-input" id="cfgApiKey" placeholder="sk-... 或你的 API Key">
+        <div class="config-tip">Key 只存在浏览器本地，不会上传到任何服务器</div>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">模型（可选，留空用默认）</label>
+        <input type="text" class="config-input" id="cfgModel" placeholder="例如：gpt-4o">
+        <div class="config-tip" id="cfgModelTip">不同提供商的模型名称不同，留空自动使用推荐模型</div>
+      </div>
+
+      <div class="config-error" id="cfgError"></div>
+
+      <div class="config-actions">
+        <button class="config-btn cancel" id="btnCfgCancel">取消</button>
+        <button class="config-btn confirm" id="btnCfgConfirm">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 关于弹窗 ===== -->
+  <div class="config-overlay" id="aboutOverlay">
+    <div class="config-modal">
+      <div class="config-title">🐣 关于呱呱</div>
+      <div class="config-subtitle">
+        版本 1.0 MVP<br>
+        把想法变成产品方案，就是这么简单。<br><br>
+        <strong>高级设置</strong>（选填）：<br>
+        如果你想用自己账号的 API，可以填入自己的 Key。
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">选择大模型</label>
+        <select class="config-select" id="cfgProvider">
+          <option value="openai">OpenAI (GPT-4o)</option>
+          <option value="claude">Claude (Sonnet)</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="qwen">通义千问</option>
+          <option value="deepseek" selected>DeepSeek (推荐)</option>
+        </select>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">API Key（选填）</label>
+        <input type="password" class="config-input" id="cfgApiKey" placeholder="留空则使用呱呱内置额度">
+        <div class="config-tip">填入你自己的 Key，费用和额度由你自己的账号承担</div>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">模型（可选，留空用默认）</label>
+        <input type="text" class="config-input" id="cfgModel" placeholder="例如：gpt-4o">
+      </div>
+
+      <div class="config-error" id="cfgError2"></div>
+
+      <div class="config-actions">
+        <button class="config-btn cancel" id="btnAboutClose">关闭</button>
+        <button class="config-btn confirm" id="btnCfgSave">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 加载配置（高级用户可选） -->
+<script src="js/config.js"></script>
+<!-- 加载核心模块 -->
+<script src="js/llm.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/skills/guide.js"></script>
+<script src="js/skills/prd-generator.js"></script>
+<script src="js/skills/tech-advisor.js"></script>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== 状态 =====
+  let agent = null;
+  let isLoading = false;
+  let firstAIReplyDone = false;
+  let currentConfig = null;  // 当前使用的配置
+
+  // ===== DOM =====
+  const $welcomePage = document.getElementById('welcomePage');
+  const $chatPage = document.getElementById('chatPage');
+  const $resultPage = document.getElementById('resultPage');
+  const $chatMessages = document.getElementById('chatMessages');
+  const $chatInput = document.getElementById('chatInput');
+  const $sendBtn = document.getElementById('sendBtn');
+  const $progressFill = document.getElementById('progressFill');
+  const $configOverlay = document.getElementById('configOverlay');
+  const $cfgProvider = document.getElementById('cfgProvider');
+  const $cfgApiKey = document.getElementById('cfgApiKey');
+  const $cfgModel = document.getElementById('cfgModel');
+  const $cfgError = document.getElementById('cfgError');
+  const $generatingOverlay = document.getElementById('generatingOverlay');
+  const $generatingSteps = document.getElementById('generatingSteps');
+
+  // ===== 初始化 =====
+  function init() {
+    // 优先使用用户自定义配置，否则使用默认配置
+    const userCfg = getConfig();
+    if (userCfg && userCfg.apiKey) {
+      // 用户已配置，使用用户配置
+      currentConfig = userCfg;
+    } else {
+      // 使用默认配置（来自 config.js）
+      currentConfig = {
+        provider: (window.__GUAGUA_CONFIG__ && window.__GUAGUA_CONFIG__.provider) || 'deepseek',
+        apiKey: (window.__GUAGUA_CONFIG__ && window.__GUAGUA_CONFIG__.apiKey) || '',
+        model: (window.__GUAGUA_CONFIG__ && window.__GUAGUA_CONFIG__.model) || ''
+      };
+    }
+
+    // 恢复对话历史（如果有）
+    const savedHistory = localStorage.getItem('guagua_history');
+    if (savedHistory) {
+      try {
+        const data = JSON.parse(savedHistory);
+        if (data && data.messages && data.messages.length > 0) {
+          showPage('chat');
+          restoreMessages(data.messages);
+          updateProgressFromHistory(data.messages);
+        }
+      } catch(e) {}
+    }
+
+    bindEvents();
+  }
+
+  // ===== 页面切换 =====
+  function showPage(page) {
+    $welcomePage.classList.toggle('hidden', page !== 'welcome');
+    $chatPage.classList.toggle('active', page === 'chat');
+    $resultPage.classList.toggle('active', page === 'result');
+  }
+
+  // ===== 事件绑定 =====
+  function bindEvents() {
+    // 开始聊聊 - 无需检查配置，直接使用默认配置
+    document.getElementById('btnStart').addEventListener('click', () => {
+      initAgent(currentConfig);
+      showPage('chat');
+      setTimeout(() => sendWelcome(), 400);
+    });
+
+    $sendBtn.addEventListener('click', () => sendMessage());
+    $chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    $chatInput.addEventListener('input', autoResizeTextarea);
+
+    // 关于按钮
+    document.getElementById('btnAbout').addEventListener('click', () => showAbout());
+    document.getElementById('btnAboutClose').addEventListener('click', hideAbout);
+    document.getElementById('btnCfgSave').addEventListener('click', saveAdvancedConfig);
+
+    document.getElementById('btnBackToChat').addEventListener('click', () => showPage('chat'));
+    document.getElementById('btnContinueChat').addEventListener('click', () => showPage('chat'));
+    document.getElementById('btnDownload').addEventListener('click', downloadPRD);
+  }
+
+  // ===== 关于弹窗 =====
+  function showAbout() {
+    const cfg = getConfig();
+    if (cfg && cfg.apiKey) {
+      $cfgProvider.value = cfg.provider || 'deepseek';
+      $cfgApiKey.value = cfg.apiKey;
+      $cfgModel.value = cfg.model || '';
+    } else {
+      $cfgProvider.value = currentConfig.provider || 'deepseek';
+      $cfgApiKey.value = '';
+      $cfgModel.value = currentConfig.model || '';
+    }
+    document.getElementById('cfgError2').classList.remove('show');
+    document.getElementById('aboutOverlay').classList.add('active');
+  }
+
+  function hideAbout() {
+    document.getElementById('aboutOverlay').classList.remove('active');
+  }
+
+  function saveAdvancedConfig() {
+    const provider = $cfgProvider.value;
+    const apiKey = $cfgApiKey.value.trim();
+    const model = $cfgModel.value.trim();
+
+    const cfg = { provider, apiKey, model };
+    localStorage.setItem('guagua_config', JSON.stringify(cfg));
+    document.getElementById('cfgError2').classList.remove('show');
+    hideAbout();
+
+    // 如果 agent 已存在，更新 LLM
+    if (agent) {
+      const llm = createLLM(cfg);
+      agent.setLLM(llm);
+    }
+
+    showToast('✅ 设置已保存');
+  }
+
+  // ===== 配置管理（兼容旧版，实际不再使用配置弹窗）=====
+  function getConfig() {
+    const saved = localStorage.getItem('guagua_config');
+    if (saved) {
+      try { return JSON.parse(saved); } catch(e) {}
+    }
+    return null;
+  }
+
+  function createLLM(cfg) {
+    return new LLMClient({
+      provider: cfg.provider || 'deepseek',
+      apiKey: cfg.apiKey || '',
+      model: cfg.model || undefined,
+      baseUrl: cfg.backendProxy || '',  // ✅ 走后端代理
+      onStreamChunk: (chunk, full) => {
+        updateLastAIBubble(full);
+      }
+    });
+  }
+
+  // ===== Agent 初始化 =====
+  function initAgent(cfg) {
+    if (agent) return;
+    const llm = createLLM(cfg);
+    agent = new GuaGuaAgent({
+      llm: llm,
+      onMessage: (chunk, full) => {
+        updateLastAIBubble(full);
+      },
+      onThinking: (thinking) => {
+        isLoading = thinking;
+        updateSendBtnState();
+        if (thinking) {
+          showTypingIndicator();
+        } else {
+          removeTypingIndicator();
+        }
+      },
+      onSkillExecuted: (name, status, result) => {
+        console.log(`Skill ${name}: ${status}`, result);
+      }
+    });
+
+    // 注册 Skills
+    agent.registerSkill(GuideSkill);
+    agent.registerSkill(PRDGeneratorSkill);
+    agent.registerSkill(TechAdvisorSkill);
+  }
+
+  // ===== 发送消息 =====
+  async function sendMessage() {
+    const text = $chatInput.value.trim();
+    if (!text || isLoading) return;
+
+    $chatInput.value = '';
+    autoResizeTextarea();
+
+    // 添加用户消息
+    addMessage('user', text);
+    saveHistory();
+
+    // 发送（agent 已在 initAgent 中初始化）
+    try {
+      const response = await agent.sendMessage(text);
+      addAIMessage(response);
+      firstAIReplyDone = true;
+      saveHistory();
+      updateProgress();
+    } catch (err) {
+      addAIMessage('抱歉，遇到了一点问题 😅\n\n' + err.message);
+      console.error(err);
+    }
+
+    updateProgress();
+    saveHistory();
+  }
+
+  // ===== 发送欢迎消息 =====
+  async function sendWelcome() {
+    if (firstAIReplyDone) return;
+
+    const cfg = getConfig();
+    if (!agent) initAgent(cfg);
+
+    showTypingIndicator();
+    isLoading = true;
+    updateSendBtnState();
+
+    try {
+      const response = await agent.sendMessage('__WELCOME__');
+      // 忽略，agent 会走 onMessage 回调
+      // 但 welcome 不需要真的发给 LLM，直接生成欢迎语
+      const welcomeText = '嗨！我是呱呱 🐣\n\n有什么想法想聊聊吗？不用想得太清楚，随便说就好～';
+      addAIMessage(welcomeText);
+      firstAIReplyDone = true;
+      isLoading = false;
+      updateSendBtnState();
+      removeTypingIndicator();
+      updateProgress();
+      saveHistory();
+    } catch(e) {
+      // fallback
+      addAIMessage('嗨！我是呱呱 🐣\n\n有什么想法想聊聊吗？不用想得太清楚，随便说就好～');
+      firstAIReplyDone = true;
+      isLoading = false;
+      updateSendBtnState();
+      removeTypingIndicator();
+    }
+  }
+
+  // ===== 消息渲染 =====
+  function addMessage(role, text) {
+    if (role === 'user') {
+      addUserBubble(text);
+    } else {
+      addAIBubble(text);
+    }
+  }
+
+  function addUserBubble(text) {
+    const row = document.createElement('div');
+    row.className = 'bubble-row user';
+    row.innerHTML = `
+      <div class="bubble-avatar user">你</div>
+      <div class="bubble user-bubble"></div>
+    `;
+    row.querySelector('.bubble').textContent = text;
+    $chatMessages.appendChild(row);
+    scrollToBottom();
+  }
+
+  function addAIMessage(text) {
+    removeTypingIndicator();
+    const row = document.createElement('div');
+    row.className = 'bubble-row';
+    row.id = 'lastAIBubble';
+    row.innerHTML = `
+      <div class="bubble-avatar ai">🐣</div>
+      <div class="bubble ai-bubble"></div>
+    `;
+    row.querySelector('.bubble').textContent = text;
+    $chatMessages.appendChild(row);
+    scrollToBottom();
+  }
+
+  function updateLastAIBubble(fullText) {
+    let el = document.getElementById('lastAIBubble');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'bubble-row';
+      el.id = 'lastAIBubble';
+      el.innerHTML = `
+        <div class="bubble-avatar ai">🐣</div>
+        <div class="bubble ai-bubble"></div>
+      `;
+      $chatMessages.appendChild(el);
+    }
+    el.querySelector('.bubble').textContent = fullText;
+    scrollToBottom();
+  }
+
+  let typingRow = null;
+  function showTypingIndicator() {
+    removeTypingIndicator();
+    typingRow = document.createElement('div');
+    typingRow.className = 'bubble-row';
+    typingRow.id = 'typingRow';
+    typingRow.innerHTML = `
+      <div class="bubble-avatar ai">🐣</div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    `;
+    $chatMessages.appendChild(typingRow);
+    scrollToBottom();
+  }
+
+  function removeTypingIndicator() {
+    if (typingRow) { typingRow.remove(); typingRow = null; }
+    const el = document.getElementById('typingRow');
+    if (el) el.remove();
+  }
+
+  // ===== 生成方案 =====
+  window.generatePRD = async function() {
+    $resultContent.innerHTML = '';
+    $generatingSteps.innerHTML = '';
+    $generatingOverlay.classList.add('active');
+    showPage('result');
+
+    const steps = ['分析你的想法...', '研究目标用户...', '设计功能清单...', '撰写产品方案...', '生成完成！'];
+    let i = 0;
+    const stepInterval = setInterval(() => {
+      if (i > 0) {
+        const prev = $generatingSteps.querySelector(`.step-${i-1}`);
+        if (prev) prev.classList.add('done');
+      }
+      if (i < steps.length) {
+        const span = document.createElement('div');
+        span.className = `step-${i}`;
+        span.textContent = (i === steps.length - 1 ? '✅ ' : '⏳ ') + steps[i];
+        $generatingSteps.appendChild(span);
+        i++;
+      } else {
+        clearInterval(stepInterval);
+      }
+    }, 600);
+
+    try {
+      const response = await agent.sendMessage('请帮我生成一份完整的产品方案，包括产品名称建议、一句话描述、目标用户、核心功能清单、商业模式建议、技术实现建议');
+      clearInterval(stepInterval);
+      $generatingOverlay.classList.remove('active');
+      renderResultFromText(response);
+      saveHistory();
+    } catch (err) {
+      clearInterval(stepInterval);
+      $generatingOverlay.classList.remove('active');
+      renderResultError(err.message);
+    }
+  };
+
+  function renderResultFromText(text) {
+    const $content = document.getElementById('resultContent');
+    // 尝试解析 Markdown（简单版本）
+    const html = formatMarkdown(text);
+    $content.innerHTML = `
+      <div class="result-card">
+        <div class="result-badge">✅ 方案已生成</div>
+        <div style="font-size:14px; line-height:1.8; color:var(--gray-700);">${html}</div>
+      </div>
+      <div class="result-card">
+        <div class="result-badge">💡 呱呱的建议</div>
+        <div style="font-size:14px; line-height:1.8; color:var(--gray-700);">
+          你可以把这份方案直接拿去跟开发团队沟通啦！<br><br>
+          <strong>建议先验证：</strong>找3-5个目标用户聊聊，看他们是不是真的需要这个东西。<br><br>
+          <strong>找开发团队时记得问：</strong>能不能先看案例？后续维护怎么收费？数据存在哪里？
+        </div>
+      </div>
+    `;
+  }
+
+  function renderResultError(errMsg) {
+    const $content = document.getElementById('resultContent');
+    $content.innerHTML = `
+      <div class="result-card">
+        <div class="result-badge" style="background:#FEE2E2;color:var(--danger);">⚠️ 生成失败</div>
+        <div style="font-size:14px; line-height:1.8; color:var(--gray-700);">
+          抱歉，方案生成遇到了问题：<br><br>
+          ${escapeHtml(errMsg)}<br><br>
+          建议检查一下 API Key 是否正确，或者换个模型试试？
+        </div>
+      </div>
+    `;
+  }
+
+  function formatMarkdown(text) {
+    let html = escapeHtml(text);
+    // 标题
+    html = html.replace(/^### (.+)$/gm, '<h4 style="font-size:16px;font-weight:700;margin:16px 0 8px;color:var(--gray-900);">$1</h4>');
+    html = html.replace(/^## (.+)$/gm, '<h3 style="font-size:18px;font-weight:700;margin:20px 0 10px;color:var(--gray-900);">$1</h3>');
+    html = html.replace(/^# (.+)$/gm, '<h2 style="font-size:20px;font-weight:800;margin:24px 0 12px;color:var(--gray-900);">$1</h2>');
+    // 加粗
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // 列表
+    html = html.replace(/^- (.+)$/gm, '<div style="padding-left:16px;margin:4px 0;">• $1</div>');
+    // 换行
+    html = html.replace(/\n/g, '<br>');
+    return html;
+  }
+
+  // ===== 下载方案 =====
+  function downloadPRD() {
+    const history = agent ? agent.getConversationHistory() : [];
+    const prdContent = history.find(m => m.role === 'assistant' && m.content.length > 200);
+    const text = prdContent ? prdContent.content : '暂无方案内容';
+
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `呱呱_产品方案_${new Date().toISOString().slice(0,10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ 方案已下载');
+  }
+
+  // ===== 历史记录 =====
+  function saveHistory() {
+    if (!agent) return;
+    const history = agent.getConversationHistory();
+    localStorage.setItem('guagua_history', JSON.stringify({ messages: history, time: Date.now() }));
+  }
+
+  function restoreMessages(messages) {
+    $chatMessages.innerHTML = '';
+    messages.forEach(m => addMessage(m.role, m.content));
+  }
+
+  // ===== 进度条 =====
+  function updateProgress() {
+    if (!agent) return;
+    const history = agent.getConversationHistory();
+    const userMsgs = history.filter(m => m.role === 'user').length;
+    const pct = Math.min(Math.round((userMsgs / 6) * 100), 100);
+    $progressFill.style.width = pct + '%';
+  }
+
+  function updateProgressFromHistory(messages) {
+    const userMsgs = messages.filter(m => m.role === 'user').length;
+    const pct = Math.min(Math.round((userMsgs / 6) * 100), 100);
+    $progressFill.style.width = pct + '%';
+  }
+
+  // ===== 工具函数 =====
+  function scrollToBottom() {
+    setTimeout(() => {
+      $chatMessages.scrollTop = $chatMessages.scrollHeight;
+    }, 50);
+  }
+
+  function autoResizeTextarea() {
+    $chatInput.style.height = 'auto';
+    $chatInput.style.height = Math.min($chatInput.scrollHeight, 100) + 'px';
+  }
+
+  function updateSendBtnState() {
+    $sendBtn.disabled = isLoading;
+    $chatInput.disabled = isLoading;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function showToast(msg) {
+    const $toast = document.getElementById('warningToast');
+    $toast.textContent = msg;
+    $toast.classList.add('show');
+    setTimeout(() => $toast.classList.remove('show'), 2500);
+  }
+
+  // ===== 启动 =====
+  init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "guagua",
+  "version": "1.0.0",
+  "description": "呱呱 - AI产品助手，把想法变成产品方案",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "vercel-dev": "vercel dev"
+  },
+  "keywords": ["ai", "product", "mvp"],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "node-fetch": "^2.7.0"
+  }
+}
